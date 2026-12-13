@@ -1,0 +1,14 @@
+alter table articles add column seo_title text, add column seo_description text;
+create table authors(name text primary key, bio text not null default '');
+create table settings(id int primary key default 1 check(id=1), title text not null, description text not null);
+insert into settings(title,description) values('History of Anything (HOA)','Everything has a history. Every history has a story.');
+alter table authors enable row level security; alter table settings enable row level security;
+grant select on authors,settings to anon,authenticated;
+grant insert,update,delete on authors to authenticated; grant update on settings to authenticated;
+grant delete on subscribers,messages to authenticated;
+create policy read on authors for select using(true);
+create policy manage on authors for all using(staff_role()='admin') with check(staff_role()='admin');
+create policy read on settings for select using(true);
+create policy manage on settings for update using(staff_role()='admin') with check(staff_role()='admin');
+create policy admin_delete on subscribers for delete using(staff_role()='admin');
+create policy admin_delete on messages for delete using(staff_role()='admin');
